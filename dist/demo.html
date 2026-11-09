@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pangolin Guard — UI Preview & Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #14171f;
+      --surface-2: #1e2330;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.20);
+      --accent: #38bdf8;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    /* Light Theme */
+    [data-preview-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --line: rgba(0, 0, 0, 0.10);
+      --line-strong: rgba(0, 0, 0, 0.20);
+      --accent: #0284c7;
+    }
+
+    /* Emerald Dark Preset */
+    [data-preview-theme="emerald"] {
+      --bg: #0a1310;
+      --surface: #101e19;
+      --surface-2: #162822;
+      --fg: #ecfdf5;
+      --muted: #5e8578;
+      --line: #183027;
+      --line-strong: #274a3d;
+      --accent: #10b981;
+    }
+
+    /* Amber Dark Preset */
+    [data-preview-theme="amber"] {
+      --bg: #12100e;
+      --surface: #1c1917;
+      --surface-2: #292524;
+      --fg: #faf7f5;
+      --muted: #a8a29e;
+      --line: #38332e;
+      --line-strong: #574f46;
+      --accent: #f97316;
+    }
+
+    /* Ivory Light Preset */
+    [data-preview-theme="ivory"] {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --surface-2: #ede8de;
+      --fg: #1f1d1a;
+      --muted: #6b655b;
+      --line: #ddd6c8;
+      --line-strong: #bcb2a1;
+      --accent: #881337;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background-color: var(--accent); color: #ffffff; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      padding: 3rem 1.5rem;
+      max-width: 680px;
+      margin: 0 auto;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .label-mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-top: 0.5rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      padding: 1.75rem;
+      margin-top: 1.5rem;
+      box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.15);
+    }
+
+    .panel h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn {
+      background: var(--fg);
+      color: var(--bg);
+      border: 1px solid var(--fg);
+      font-family: var(--font-sans);
+      letter-spacing: 0.02em;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.65rem 1.15rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:hover {
+      background: transparent;
+      color: var(--fg);
+      border-color: var(--fg);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--line);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--line-strong);
+      background: var(--surface);
+    }
+
+    .theme-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .theme-chip {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 9999px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-chip:hover, .theme-chip.active {
+      color: var(--fg);
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body data-preview-theme="dark">
+  <div class="header">
+    <div>
+      <div class="label-mono">Pangolin Guard // Universal Security Shield</div>
+      <h1>UI Preview & Simulator</h1>
+    </div>
+    <button class="btn btn-secondary" onclick="toggleDarkLight()">Light / Dark</button>
+  </div>
+
+  <p>Preview and test the <strong>Pangolin Guard</strong> adaptive lock screen overlay and see how it inherits CSS variables from different host application themes.</p>
+
+  <div class="panel">
+    <h3>Lock Screen Actions</h3>
+    <p>Open the modal security overlay to inspect its layout, entrance animation, backdrop blur, and action buttons:</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showGuard()">Show Lock Screen</button>
+      <button class="btn btn-secondary" onclick="hideGuard()">Hide</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Host Theme Simulation</h3>
+    <p>Test how the neutral frosted-glass shield adapts across different host color palettes:</p>
+    <div class="theme-selector">
+      <button class="theme-chip active" data-theme-btn="dark" onclick="setTheme('dark', this)">Default Dark</button>
+      <button class="theme-chip" data-theme-btn="light" onclick="setTheme('light', this)">Default Light</button>
+      <button class="theme-chip" data-theme-btn="emerald" onclick="setTheme('emerald', this)">Emerald</button>
+      <button class="theme-chip" data-theme-btn="amber" onclick="setTheme('amber', this)">Amber</button>
+      <button class="theme-chip" data-theme-btn="ivory" onclick="setTheme('ivory', this)">Ivory</button>
+    </div>
+  </div>
+
+  <script>
+    function showGuard() {
+      if (window.PangolinGuardInstance) {
+        window.PangolinGuardInstance.show();
+      }
+    }
+
+    function hideGuard() {
+      if (window.PangolinGuardInstance) {
+        window.PangolinGuardInstance.hide();
+      }
+    }
+
+    function setTheme(theme, triggerEl) {
+      document.body.setAttribute('data-preview-theme', theme);
+      if (theme === 'light' || theme === 'ivory') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      document.querySelectorAll('.theme-chip').forEach(function(el) {
+        el.classList.toggle('active', el === triggerEl || el.getAttribute('data-theme-btn') === theme);
+      });
+    }
+
+    function toggleDarkLight() {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'light' : 'dark');
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        showGuard();
+      }, 400);
+    });
+  </script>
+
+  <script
+    src="/pangolin-guard.js"
+    data-app-name="Pangolin Guard"
+    data-bypass-localhost="false"
+    data-debug="true"
+  ></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "pangolin-guard",
+  "version": "1.0.0",
+  "description": "Universal zero-dependency PWA lock screen and session guard for Pangolin reverse proxy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imLolloTv/pangolin-guard.git"
+  },
+  "homepage": "https://github.com/imLolloTv/pangolin-guard#readme",
+  "bugs": {
+    "url": "https://github.com/imLolloTv/pangolin-guard/issues"
+  },
+  "keywords": [
+    "pangolin",
+    "reverse-proxy",
+    "pwa",
+    "sso",
+    "auth",
+    "session-guard",
+    "lock-screen"
+  ],
+  "type": "module",
+  "main": "dist/pangolin-guard.js",
+  "module": "dist/pangolin-guard.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "bun build src/index.ts --target=browser --format=iife --outfile dist/pangolin-guard.js --minify && bun run copy-static",
+    "dev": "bun build src/index.ts --target=browser --format=iife --outfile dist/pangolin-guard.js --watch",
+    "typecheck": "tsc --noEmit",
+    "copy-static": "node -e \"const fs = require('fs'); fs.mkdirSync('dist', { recursive: true }); fs.copyFileSync('public/auth-callback.html', 'dist/auth-callback.html'); fs.copyFileSync('public/demo.html', 'dist/demo.html');\"",
+    "serve": "bun run src/server.ts"
+  },
+  "devDependencies": {
+    "bun-types": "^1.3.14",
+    "typescript": "^5.9.3"
+  }
+}

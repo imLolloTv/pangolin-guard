@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Authorized — Pangolin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #18181b;
+      --surface-2: #1f1f23;
+      --fg: #ededed;
+      --muted: #a1a1aa;
+      --line: #2d2d30;
+      --line-strong: #3f3f46;
+      --accent: #f4f4f5;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --warn: #facc15;
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark) {
+        --bg: #f9f9fb;
+        --surface: #ffffff;
+        --surface-2: #f0f0f3;
+        --fg: #0a0a0a;
+        --muted: #6b6b73;
+        --line: #dcdce1;
+        --line-strong: #b9b9c2;
+        --accent: #0a0a0a;
+        --danger: #dc2626;
+        --ok: #16a34a;
+        --warn: #ca8a04;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background-color: var(--fg); color: var(--bg); }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      max-width: 400px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      padding: 2.25rem 2rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .icon {
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 0.5rem;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--ok);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      color: var(--fg);
+    }
+
+    p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ok);
+      background: var(--surface-2);
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      border: 1px solid var(--line);
+    }
+
+    .badge-dot {
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 9999px;
+      background: var(--ok);
+      box-shadow: 0 0 6px var(--ok);
+    }
+  </style>
+  <script>
+    (function() {
+      const now = Date.now().toString();
+      const params = new URLSearchParams(window.location.search);
+      const storageKey = params.get('storageKey') || 'pangolin_auth_event';
+      const channelName = params.get('channel') || 'pangolin_auth';
+
+      // 1. localStorage event (cross-tab & PWA wake)
+      try {
+        localStorage.setItem(storageKey, now);
+      } catch (e) {}
+
+      // 2. BroadcastChannel (instant sync for open tabs & PWAs)
+      try {
+        const bc = new BroadcastChannel(channelName);
+        bc.postMessage({ type: 'PANGOLIN_AUTH_SUCCESS', time: now });
+        bc.close();
+      } catch (e) {}
+
+      // 3. postMessage for popup windows
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({ type: 'PANGOLIN_AUTH_SUCCESS', time: now }, '*');
+        }
+      } catch (e) {}
+
+      // 4. Close popup or redirect back to a safe same-origin path
+      setTimeout(function() {
+        if (window.opener && !window.opener.closed) {
+          try {
+            window.close();
+          } catch (e) {}
+        }
+
+        const requested = params.get('redirect') || '/';
+        const safeTarget = requested.startsWith('/') && !requested.startsWith('//')
+          ? requested
+          : '/';
+        window.location.replace(safeTarget);
+      }, 600);
+    })();
+  </script>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <h1>Access Confirmed</h1>
+    <p>Your Pangolin session has been verified. Redirecting back to the application...</p>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      <span>Session Active</span>
+    </div>
+  </div>
+</body>
+</html>
