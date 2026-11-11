@@ -1,0 +1,21 @@
+services:
+  pangolin-guard:
+    image: ghcr.io/imlollotv/pangolin-guard:latest
+    container_name: pangolin-guard
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:80"
+    environment:
+      PORT: "${PORT:-80}"
+      CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-*}"
+      ENABLE_DEMO: "${ENABLE_DEMO:-true}"
+      FALLBACK_REDIRECT_URL: "${FALLBACK_REDIRECT_URL:-}"
+    mem_limit: 32m
+    cpus: 0.1
+    # Optional: attach to your existing Pangolin / reverse-proxy Docker network
+    # networks:
+    #   - proxy
+
+# networks:
+#   proxy:
+#     external: true
