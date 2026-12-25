@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- PANGOLIN_CALLBACK_DEFAULTS -->
   <style>
     :root {
       --bg: #121212;
@@ -122,10 +123,30 @@
   </style>
   <script>
     (function() {
+      const defaults = window.__PANGOLIN_CALLBACK_DEFAULTS__ || {};
       const now = Date.now().toString();
       const params = new URLSearchParams(window.location.search);
-      const storageKey = params.get('storageKey') || 'pangolin_auth_event';
-      const channelName = params.get('channel') || 'pangolin_auth';
+      const storageKey = params.get('storageKey') || defaults.storageKey || 'pangolin_auth_event';
+      const channelName = params.get('channel') || defaults.broadcastChannel || 'pangolin_auth';
+
+      if (defaults.title) {
+        document.title = defaults.title;
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (defaults.heading) {
+          const el = document.getElementById('pg-cb-heading');
+          if (el) el.textContent = defaults.heading;
+        }
+        if (defaults.message) {
+          const el = document.getElementById('pg-cb-message');
+          if (el) el.textContent = defaults.message;
+        }
+        if (defaults.badge) {
+          const el = document.getElementById('pg-cb-badge');
+          if (el) el.textContent = defaults.badge;
+        }
+      });
 
       // 1. localStorage event (cross-tab & PWA wake)
       try {
@@ -170,11 +191,11 @@
         <polyline points="20 6 9 17 4 12"/>
       </svg>
     </div>
-    <h1>Access Confirmed</h1>
-    <p>Your Pangolin session has been verified. Redirecting back to the application...</p>
+    <h1 id="pg-cb-heading">Access Confirmed</h1>
+    <p id="pg-cb-message">Your Pangolin session has been verified. Redirecting back to the application...</p>
     <div class="badge">
       <span class="badge-dot"></span>
-      <span>Session Active</span>
+      <span id="pg-cb-badge">Session Active</span>
     </div>
   </div>
 </body>

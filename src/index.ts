@@ -9,6 +9,7 @@ declare global {
     PangolinGuard: typeof PangolinGuard
     PangolinGuardInstance?: PangolinGuard
     PangolinGuardConfig?: PartialPangolinGuardConfig
+    __PANGOLIN_GUARD_DEFAULTS__?: PartialPangolinGuardConfig
   }
 }
 
@@ -23,6 +24,17 @@ function parseOptionalBoolean(value: unknown): boolean | undefined {
   if (value === 'true') return true
   if (value === 'false') return false
   return undefined
+}
+
+function compactConfig(config: PartialPangolinGuardConfig | undefined): PartialPangolinGuardConfig {
+  if (!config) return {}
+  const result: PartialPangolinGuardConfig = {}
+  for (const [key, value] of Object.entries(config)) {
+    if (value !== undefined && value !== '') {
+      ;(result as Record<string, unknown>)[key] = value
+    }
+  }
+  return result
 }
 
 if (typeof window !== 'undefined') {
@@ -95,13 +107,15 @@ if (typeof window !== 'undefined') {
       }
     }
 
-    return config
+    return compactConfig(config)
   }
 
-  // Auto-initialize unless explicitly disabled via data-auto-init="false"
+  // Merge order: built-in defaults < server ENV defaults < <script data-*> < window.PangolinGuardConfig
+  const envDefaults = compactConfig(window.__PANGOLIN_GUARD_DEFAULTS__)
   const scriptConfig = resolveConfigFromScript()
-  const globalConfig = window.PangolinGuardConfig || {}
+  const globalConfig = compactConfig(window.PangolinGuardConfig)
   const mergedConfig: PartialPangolinGuardConfig = {
+    ...envDefaults,
     ...scriptConfig,
     ...globalConfig,
   }

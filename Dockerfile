@@ -13,6 +13,8 @@ COPY docker/10-pangolin-guard-config.sh /docker-entrypoint.d/10-pangolin-guard-c
 RUN sed -i 's/\r$//' /docker-entrypoint.d/10-pangolin-guard-config.sh \
   && chmod +x /docker-entrypoint.d/10-pangolin-guard-config.sh
 COPY --from=builder /app/dist /usr/share/nginx/html
+RUN cp /usr/share/nginx/html/pangolin-guard.js /usr/share/nginx/html/.pangolin-guard.base.js \
+  && cp /usr/share/nginx/html/auth-callback.html /usr/share/nginx/html/.auth-callback.base.html
 ENV PORT=80 \
     CORS_ALLOW_ORIGIN=* \
     ENABLE_DEMO=true \

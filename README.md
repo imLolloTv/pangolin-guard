@@ -59,6 +59,8 @@ Include the script in your app's `<head>` (`index.html`, `app/layout.tsx`, etc.)
 
 See [`.env.example`](.env.example). All variables are validated on container/server startup.
 
+### Server Settings
+
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PORT` | `80` (Docker) / `3333` (Bun) | HTTP listen port (`1`–`65535`). |
@@ -66,6 +68,34 @@ See [`.env.example`](.env.example). All variables are validated on container/ser
 | `CORS_ALLOW_ORIGIN` | `*` | Value for the `Access-Control-Allow-Origin` response header. |
 | `ENABLE_DEMO` | `true` | Expose `/ui`, `/demo`, `/demo.html`, `/preview` (`true` or `false`). |
 | `FALLBACK_REDIRECT_URL` | *(empty)* | Optional `http://` or `https://` URL for HTTP 302 redirect on unknown routes. When empty, unknown routes return `404`. |
+
+### Global Client Defaults (Injected into `/pangolin-guard.js` & `/auth-callback.html`)
+
+Every `<script data-*>` option can be configured globally via environment variables (ideal for localization or shared defaults across multiple PWAs). Per-app `data-*` attributes and `window.PangolinGuardConfig` always take precedence.
+
+| Variable | Corresponding `data-*` | Default |
+| :--- | :--- | :--- |
+| `GUARD_APP_NAME` | `data-app-name` | `document.title` |
+| `GUARD_SUB_TITLE` | `data-sub-title` | `Protected Access // Pangolin SSO` |
+| `GUARD_DESCRIPTION` | `data-description` | Standard English message |
+| `GUARD_LOGO_URL` | `data-logo-url` | Built-in shield SVG |
+| `GUARD_LOGIN_LABEL` | `data-login-label` | `Sign in with Pangolin` |
+| `GUARD_REOPEN_LABEL` | `data-reopen-label` | `Reopen sign-in tab` |
+| `GUARD_RETRY_LABEL` | `data-retry-label` | `Verify session` |
+| `GUARD_CHECKING_LABEL` | `data-checking-label` | `Checking session...` |
+| `GUARD_FOOTER_TEXT` | `data-footer-text` | `Protected by Pangolin SSO` |
+| `GUARD_HEALTH_URL` | `data-health-url` | `/api/health` |
+| `GUARD_AUTH_URL` | `data-auth-url` | `/auth-callback.html` |
+| `GUARD_STORAGE_KEY` | `data-storage-key` | `pangolin_auth_event` |
+| `GUARD_BROADCAST_CHANNEL` | `data-broadcast-channel` | `pangolin_auth` |
+| `GUARD_POLL_INTERVAL` | `data-poll-interval` | `15000` |
+| `GUARD_AUTH_POLL_INTERVAL` | `data-auth-poll-interval` | `2500` |
+| `GUARD_BYPASS_LOCALHOST` | `data-bypass-localhost` | `true` |
+| `GUARD_DEBUG` | `data-debug` | `false` |
+| `GUARD_CALLBACK_TITLE` | *(callback page `<title>`)* | `Access Authorized — Pangolin` |
+| `GUARD_CALLBACK_HEADING` | *(callback page heading)* | `Access Confirmed` |
+| `GUARD_CALLBACK_MESSAGE` | *(callback page body)* | `Your Pangolin session has been verified. Redirecting back to the application...` |
+| `GUARD_CALLBACK_BADGE` | *(callback page badge)* | `Session Active` |
 
 ## Script Attributes (`data-*`)
 

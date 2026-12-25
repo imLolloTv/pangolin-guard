@@ -52,6 +52,125 @@ if [ -n "$FALLBACK_REDIRECT_URL" ]; then
   esac
 fi
 
+validate_optional_interval() {
+  name="$1"
+  val="$2"
+  [ -z "$val" ] && return 0
+  case "$val" in
+    *[!0-9]*)
+      echo "[pangolin-guard] ERROR: Invalid ${name}=\"${val}\". Must be an integer >= 500." >&2
+      exit 1
+      ;;
+  esac
+  if [ "$val" -lt 500 ]; then
+    echo "[pangolin-guard] ERROR: Invalid ${name}=\"${val}\". Must be >= 500." >&2
+    exit 1
+  fi
+}
+
+validate_optional_bool() {
+  name="$1"
+  val="$2"
+  [ -z "$val" ] && return 0
+  case "$val" in
+    true|false) ;;
+    *)
+      echo "[pangolin-guard] ERROR: Invalid ${name}=\"${val}\". Must be \"true\" or \"false\"." >&2
+      exit 1
+      ;;
+  esac
+}
+
+validate_optional_interval "GUARD_POLL_INTERVAL" "${GUARD_POLL_INTERVAL:-}"
+validate_optional_interval "GUARD_AUTH_POLL_INTERVAL" "${GUARD_AUTH_POLL_INTERVAL:-}"
+validate_optional_bool "GUARD_BYPASS_LOCALHOST" "${GUARD_BYPASS_LOCALHOST:-}"
+validate_optional_bool "GUARD_DEBUG" "${GUARD_DEBUG:-}"
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/</\\u003c/g' | tr '\r\n' '  '
+}
+
+append_json_str() {
+  buf="$1"
+  key="$2"
+  val="$3"
+  [ -z "$val" ] && printf '%s' "$buf" && return 0
+  esc="$(json_escape "$val")"
+  if [ -n "$buf" ]; then
+    printf '%s,"%s":"%s"' "$buf" "$key" "$esc"
+  else
+    printf '"%s":"%s"' "$key" "$esc"
+  fi
+}
+
+append_json_raw() {
+  buf="$1"
+  key="$2"
+  val="$3"
+  [ -z "$val" ] && printf '%s' "$buf" && return 0
+  if [ -n "$buf" ]; then
+    printf '%s,"%s":%s' "$buf" "$key" "$val"
+  else
+    printf '"%s":%s' "$key" "$val"
+  fi
+}
+
+# Build client defaults JSON for pangolin-guard.js
+GUARD_JSON=""
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "appName" "${GUARD_APP_NAME:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "subTitle" "${GUARD_SUB_TITLE:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "description" "${GUARD_DESCRIPTION:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "logoUrl" "${GUARD_LOGO_URL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "loginLabel" "${GUARD_LOGIN_LABEL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "reopenLabel" "${GUARD_REOPEN_LABEL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "retryLabel" "${GUARD_RETRY_LABEL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "checkingLabel" "${GUARD_CHECKING_LABEL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "footerText" "${GUARD_FOOTER_TEXT:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "healthUrl" "${GUARD_HEALTH_URL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "authUrl" "${GUARD_AUTH_URL:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "storageKey" "${GUARD_STORAGE_KEY:-}")"
+GUARD_JSON="$(append_json_str "$GUARD_JSON" "broadcastChannel" "${GUARD_BROADCAST_CHANNEL:-}")"
+GUARD_JSON="$(append_json_raw "$GUARD_JSON" "pollInterval" "${GUARD_POLL_INTERVAL:-}")"
+GUARD_JSON="$(append_json_raw "$GUARD_JSON" "authPollInterval" "${GUARD_AUTH_POLL_INTERVAL:-}")"
+GUARD_JSON="$(append_json_raw "$GUARD_JSON" "bypassLocalhost" "${GUARD_BYPASS_LOCALHOST:-}")"
+GUARD_JSON="$(append_json_raw "$GUARD_JSON" "debug" "${GUARD_DEBUG:-}")"
+
+HTML_DIR="/usr/share/nginx/html"
+if [ -f "${HTML_DIR}/.pangolin-guard.base.js" ]; then
+  if [ -n "$GUARD_JSON" ]; then
+    printf 'window.__PANGOLIN_GUARD_DEFAULTS__={%s};\n' "$GUARD_JSON" > "${HTML_DIR}/pangolin-guard.js"
+    cat "${HTML_DIR}/.pangolin-guard.base.js" >> "${HTML_DIR}/pangolin-guard.js"
+  else
+    cp "${HTML_DIR}/.pangolin-guard.base.js" "${HTML_DIR}/pangolin-guard.js"
+  fi
+fi
+
+# Build callback defaults JSON for auth-callback.html
+CB_JSON=""
+CB_JSON="$(append_json_str "$CB_JSON" "title" "${GUARD_CALLBACK_TITLE:-}")"
+CB_JSON="$(append_json_str "$CB_JSON" "heading" "${GUARD_CALLBACK_HEADING:-}")"
+CB_JSON="$(append_json_str "$CB_JSON" "message" "${GUARD_CALLBACK_MESSAGE:-}")"
+CB_JSON="$(append_json_str "$CB_JSON" "badge" "${GUARD_CALLBACK_BADGE:-}")"
+CB_JSON="$(append_json_str "$CB_JSON" "storageKey" "${GUARD_STORAGE_KEY:-}")"
+CB_JSON="$(append_json_str "$CB_JSON" "broadcastChannel" "${GUARD_BROADCAST_CHANNEL:-}")"
+
+if [ -f "${HTML_DIR}/.auth-callback.base.html" ]; then
+  if [ -n "$CB_JSON" ]; then
+    CB_TAG="<script>window.__PANGOLIN_CALLBACK_DEFAULTS__={${CB_JSON}};</script>"
+    export CB_TAG
+    awk '{
+      idx = index($0, "<!-- PANGOLIN_CALLBACK_DEFAULTS -->")
+      if (idx > 0) {
+        print substr($0, 1, idx - 1) ENVIRON["CB_TAG"] substr($0, idx + 35)
+      } else {
+        print $0
+      }
+    }' "${HTML_DIR}/.auth-callback.base.html" > "${HTML_DIR}/auth-callback.html"
+  else
+    cp "${HTML_DIR}/.auth-callback.base.html" "${HTML_DIR}/auth-callback.html"
+  fi
+fi
+
 DEMO_BLOCK=""
 if [ "$ENABLE_DEMO" = "true" ]; then
   DEMO_BLOCK='
