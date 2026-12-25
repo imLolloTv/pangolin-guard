@@ -1,6 +1,6 @@
 services:
   pangolin-guard:
-    image: ghcr.io/imlollotv/pangolin-guard:latest
+    image: ghcr.io/nloreee/pangolin-guard:latest
     container_name: pangolin-guard
     restart: unless-stopped
     ports:
